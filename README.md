@@ -1,49 +1,98 @@
-# DeepTrace v0.4
+# DeepTrace v0.5
 
-An educational digital-forensics prototype for multi-source event review. It parses CSV, JSON, LOG and TXT records, builds a chronological timeline, creates rule-based cross-source relationship links, highlights basic evidence gaps, calculates SHA-256 hashes and exports a JSON investigation summary.
+**A Cybersecurity Digital Forensics and Incident Investigation Prototype**
 
-## Run on Windows (VS Code)
-1. Open this folder in VS Code.
-2. Terminal → New Terminal.
-3. Create an environment: `py -m venv .venv`
-4. Install: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`
-5. Run: `.\.venv\Scripts\python.exe app.py`
-6. Visit `http://127.0.0.1:5000` and click **Load sample investigation**.
+## About the Project
 
-## Supported common fields
-Timestamp: `timestamp`, `time`, `@timestamp`, `datetime`
-Event: `event`, `action`, `message`, `activity`
-User: `user`, `username`, `account`
-IP: `ip`, `src_ip`, `source_ip`
-Resource: `resource`, `file`, `path`
+DeepTrace is an educational digital forensics prototype developed as a team project to support cybersecurity incident investigation through multi-source log analysis.
 
-## v0.4 features
-- Multiple evidence file upload.
-- UTC-normalised chronological event timeline.
-- SHA-256 hashes of uploaded file bytes.
-- Rule-based cross-source links when records share user or IP within ten minutes.
-- Relationship graph with observed event nodes and inferred relationship edges.
-- Direct-observation versus inferred-relationship labels.
-- JSON investigation report download.
+It processes CSV, JSON, LOG and TXT files, identifies suspicious activities, correlates events across different sources and presents the results through an interactive investigation workspace.
 
-## Important limitations
-- This is a prototype, not a production DFIR platform.
-- The graph is based on simple shared-identifier and time-window rules.
-- A relationship edge does not establish causation, attribution or malicious intent.
-- Link labels are not calibrated probabilities or statistically validated confidence scores.
-- Detection uses transparent starter heuristics, not a trained or validated AI model.
-- SHA-256 hashes identify file bytes processed in this run; they do not independently establish chain of custody.
-- Use synthetic, public or explicitly authorised logs only. Preserve originals separately.
-- Before deployment, add authentication, access controls, secure evidence storage, robust parsers, audit logging, secret management and disable Flask debug mode.
+## Key Features
 
-## Research validation milestones
-- Build labelled scenarios with known event relationships.
-- Measure correlation precision and recall.
-- Test false links caused by shared NAT addresses or reused usernames.
-- Evaluate missing/conflicting timestamp handling.
-- Compare with timestamp-only and rule-only baselines.
-- Develop calibrated confidence only after collecting suitable validation data.
+- Multi-source log file analysis.
+- SHA-256 hashing for evidence integrity.
+- Chronological event timeline.
+- Visual relationship graph.
+- Cross-source event correlation.
+- Suspicious activity identification.
+- Interactive event inspector.
+- Downloadable JSON investigation report.
 
+## Technologies Used
 
-## Interactive event inspector (v0.4)
-Select an event card in the visual relationship graph (or focus it and press Enter/Space) to inspect its source file, line number, timestamp, user, IP, resource, parsed raw record, and all rule-based connected events. The inspector labels records as observed and links as inferred; links are not proof of causation.
+- Python
+- Flask
+- HTML5
+- CSS3
+- JavaScript
+- Git and GitHub
+
+## Project Structure
+
+```text
+DeepTrace/
+├── app.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+├── sample_data/
+├── static/
+├── templates/
+└── Screenshots/
+```
+
+## Installation and Execution
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/kit25cscsvibaabv-source/DeepTrace_Prototype_v4.git
+```
+
+### 2. Open the project folder
+
+```bash
+cd DeepTrace_Prototype_v4
+```
+
+### 3. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+### 4. Install dependencies
+
+```bash
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### 5. Run the application
+
+```bash
+.venv\Scripts\python.exe app.py
+```
+
+### 6. Open in your browser
+
+Visit `http://127.0.0.1:5000` and load the sample investigation.
+
+## Team Members
+
+1. **VIBAA B V**
+2. **TRISHA M**
+3. **JOSHWIN AASEER A**
+4. **LAKSHAN K**
+
+## Project Screenshot
+
+![DeepTrace Relationship Graph](Screenshots/relationship_graph.png.jpg)
+
+## Note
+
+DeepTrace is an educational prototype. Its rule-based correlations and findings support investigation but do not independently prove malicious activity or causation.
+
+## Developed By
+
+**DeepTrace Development Team**
