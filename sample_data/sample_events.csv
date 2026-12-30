@@ -1,0 +1,8 @@
+timestamp,event,user,ip,resource
+2026-12-01T09:00:00Z,Successful login,alex,192.0.2.10,
+2026-12-01T09:04:00Z,Failed login,alex,192.0.2.10,
+2026-12-01T09:05:00Z,Failed login,alex,192.0.2.10,
+2026-12-01T09:06:00Z,Failed login,alex,192.0.2.10,
+2026-12-01T09:12:00Z,File accessed,alex,192.0.2.10,/finance/report.csv
+2026-12-01T09:15:00Z,Permission denied,alex,192.0.2.10,/admin/
+2026-12-01T09:18:00Z,Logout,alex,192.0.2.10,

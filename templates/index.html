@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepTrace | Evidence Workspace</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><main class="wrap">
+<header><div class="mark">DT</div><div><p class="eyebrow">DIGITAL FORENSICS WORKSPACE · V0.3</p><h1>DeepTrace</h1><p class="sub">Evidence-led cyber incident reconstruction</p></div></header>
+<section class="hero"><h2>Bring scattered events into one investigation.</h2><p>Upload multiple CSV, JSON, LOG or TXT files. DeepTrace builds a chronological timeline, links records across sources using transparent rules and highlights evidence gaps.</p></section>
+<section class="panel"><h3>Upload evidence files</h3><form method="post" enctype="multipart/form-data"><input type="file" name="files" multiple accept=".csv,.json,.log,.txt" required><button type="submit">Analyse evidence</button></form><p class="hint">Use synthetic, public or explicitly authorised logs only. Maximum 10 MB per file.</p></section>
+<section class="panel"><h3>Try the demonstration dataset</h3><p>Loads two synthetic evidence sources with shared user/IP identifiers.</p><a class="button secondary" href="{{ url_for('sample') }}">Load sample investigation</a></section>
+<footer>Prototype v0.3 · Correlations are review leads, not proof of compromise.</footer></main></body></html>

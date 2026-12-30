@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepTrace | Investigation Results</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><main class="wrap">
+<header><div class="mark">DT</div><div><p class="eyebrow">INVESTIGATION WORKSPACE · V0.5</p><h1>DeepTrace</h1><p class="sub">Timeline · relationship graph · evidence review</p></div></header>
+<a href="/" class="back">← New investigation</a>
+{% if errors %}<section class="panel warning"><h3>Upload notices</h3>{% for error in errors %}<p>{{ error }}</p>{% endfor %}</section>{% endif %}
+<section class="stats"><div><b>{{ events|length }}</b><span>Events parsed</span></div><div><b>{{ findings|length }}</b><span>Items for review</span></div><div><b>{{ file_records|length }}</b><span>Evidence files</span></div><div><b>{{ edges|length }}</b><span>Relationships</span></div></section>
+
+<section class="panel"><h2>Evidence integrity</h2><p class="hint">SHA-256 identifies the exact bytes processed in this run. It does not independently prove acquisition history or chain of custody.</p>
+{% for f in file_records %}<article class="filehash"><strong>{{ f.name }}</strong><span>{{ f.count }} events</span><code>{{ f.sha256 }}</code></article>{% else %}<p>No evidence files processed.</p>{% endfor %}</section>
+
+<section class="panel"><div class="section-head"><div><h2>Visual relationship graph</h2><p class="hint">Each node is an observed log record. Lines represent rule-based cross-source links.</p></div><span class="legend"><i class="dot observed"></i> Observed event <i class="line-key"></i> Inferred link</span></div>
+{% if nodes %}<div class="graph-scroll"><svg id="relationshipGraph" viewBox="0 0 1000 {{ [nodes|length * 100 + 80, 300]|max }}" role="img" aria-label="Event relationship graph">
+{% for edge in edges %}
+  {% set si = namespace(value=0) %}{% set ti = namespace(value=0) %}
+  {% for node in nodes %}{% if node.id == edge.source %}{% set si.value = loop.index0 %}{% endif %}{% if node.id == edge.target %}{% set ti.value = loop.index0 %}{% endif %}{% endfor %}
+  <line x1="500" y1="{{ 65 + si.value*100 }}" x2="500" y2="{{ 65 + ti.value*100 }}" class="edge-line"/>
+{% endfor %}
+{% for node in nodes %}
+  <g class="graph-node" data-node-id="{{ node.id }}" tabindex="0" role="button" aria-label="Inspect {{ node.label|e }} from {{ node.source|e }} line {{ node.line }}">
+    <rect x="170" y="{{ 35 + loop.index0*100 }}" width="660" height="66" rx="12" class="node-box"/>
+    <circle cx="195" cy="{{ 68 + loop.index0*100 }}" r="7" class="node-dot"/>
+    <text x="215" y="{{ 61 + loop.index0*100 }}" class="node-title">{{ node.label|e }}</text>
+    <text x="215" y="{{ 82 + loop.index0*100 }}" class="node-meta">{{ node.source|e }} · line {{ node.line }} · {{ node.timestamp|e }}</text>
+  </g>
+{% endfor %}
+</svg></div>
+<div id="eventInspector" class="inspector" aria-live="polite">
+  <div class="inspector-empty"><strong>Event inspector</strong><p>Select any event card in the graph to view its evidence and connected events.</p></div>
+</div>
+{% else %}<p>No events available to graph.</p>{% endif %}
+<div class="graph-note"><strong>Interpretation:</strong> A line means two records share a user or IP and occur within 10 minutes in different files. It does not mean one event caused the other. Select a node to inspect the evidence behind each link.</div>
+{% if edges %}<h3>Relationship details</h3>{% for edge in edges %}<article class="relation"><strong>{{ edge.strength }}</strong><p>{{ edge.source_label }} ↔ {{ edge.target_label }}</p><small>{{ edge.reason }} · {{ edge.minutes_apart }} minutes apart</small></article>{% endfor %}{% else %}<p>No cross-source links matched the current rules.</p>{% endif %}
+</section>
+
+<section class="panel"><h2>Review findings</h2><p class="hint">The basis column distinguishes directly observed text from inferred relationships.</p>
+  <select id="severityFilter"
+        style="width:100%; padding:12px; margin:12px 0; border-radius:8px;">
+    <option value="all">All severity levels</option>
+    <option value="Critical">Critical</option>
+    <option value="High">High</option>
+    <option value="Medium">Medium</option>
+    <option value="Low">Low</option>
+</select>
+<select id="sourceFilter"
+        style="width:100%; padding:12px; margin:12px 0; border-radius:8px;">
+    <option value="all">All evidence sources</option>
+    <option value="sample_events.csv">sample_events.csv</option>
+    <option value="sample_network.csv">sample_network.csv</option>
+</select>
+{% if findings %}{% for f in findings %}<article class="finding"><strong>{{ f.severity }} · {{ f.category }}</strong><p>{{ f.reason }}</p><small>Evidence: {{ f.event.source }} · line {{ f.event.line }}</small>{% if f.related_event %}<small>Related evidence: {{ f.related_event.source }} · line {{ f.related_event.line }}</small>{% endif %}<p class="basis">{{ f.basis }}</p><p class="raw">{{ f.event.raw }}</p></article>{% endfor %}{% else %}<p>No findings matched. This does not prove activity is safe.</p>{% endif %}</section>
+
+<section class="panel">
+    <h2>Chronological event timeline</h2>
+
+    <input
+        type="text"
+        id="eventSearch"
+        placeholder="Search by event, user, IP or source..."
+        style="width:100%; padding:12px; margin:12px 0; border-radius:8px;"
+    ><div class="tablewrap"><table><tr><th>Timestamp (UTC)</th><th>Event</th><th>User</th><th>IP</th><th>Source evidence</th><th>Data warnings</th></tr>{% for e in events %}<tr><td>{{ e.timestamp or "Unknown" }}</td><td>{{ e.event }}</td><td>{{ e.user or "—" }}</td><td>{{ e.ip or "—" }}</td><td>{{ e.source }} · line {{ e.line }}</td><td>{{ e.warnings|join("; ") or "—" }}</td></tr>{% endfor %}</table></div></section>
+
+<section class="panel report-panel"><h2>Investigation report</h2><p>Export the parsed event summary, evidence hashes, findings, relationship links and limitations as JSON.</p><form method="post" action="{{ url_for('report') }}"><input type="hidden" name="report_data" value="{{ report_json|e }}"><button type="submit">Download investigation report</button></form></section>
+<p class="disclaimer">Prototype limitations: links use shared user/IP identifiers within a 10-minute window. Link-strength labels are rule descriptions, not calibrated probabilities. Correlation does not establish causation or malicious intent. Human verification is required.</p>
+</main>
+<script>
+(() => {
+  const nodes = {{ nodes|tojson }};
+  const edges = {{ edges|tojson }};
+  const inspector = document.getElementById('eventInspector');
+  if (!inspector) return;
+
+const eventSearch = document.getElementById("eventSearch");
+const timelineRows = document.querySelectorAll(".tablewrap table tr");
+
+if (eventSearch) {
+    eventSearch.addEventListener("input", () => {
+        const query = eventSearch.value.toLowerCase().trim();
+
+        timelineRows.forEach((row, index) => {
+            if (index === 0) return;
+
+            const rowText = row.textContent.toLowerCase();
+
+            row.style.display = rowText.includes(query) ? "" : "none";
+        });
+    });
+}
+
+
+const severityFilter = document.getElementById("severityFilter");
+const sourceFilter = document.getElementById("sourceFilter");
+const findingCards = document.querySelectorAll(".finding");
+
+function applyFindingFilters() {
+    const selectedSeverity = severityFilter
+        ? severityFilter.value
+        : "all";
+
+    const selectedSource = sourceFilter
+        ? sourceFilter.value
+        : "all";
+
+    findingCards.forEach(card => {
+        const heading = card.querySelector("strong");
+        const severity = heading
+            ? heading.textContent.trim()
+            : "";
+
+        const text = card.textContent.toLowerCase();
+
+        const matchesSeverity =
+            selectedSeverity === "all" ||
+            severity.startsWith(selectedSeverity + " ·");
+
+        const matchesSource =
+            selectedSource === "all" ||
+            text.includes(selectedSource.toLowerCase());
+
+        card.style.display =
+            matchesSeverity && matchesSource ? "" : "none";
+    });
+}
+
+if (severityFilter) {
+    severityFilter.addEventListener("change", applyFindingFilters);
+}
+
+if (sourceFilter) {
+    sourceFilter.addEventListener("change", applyFindingFilters);
+}
+
+  const byId = new Map(nodes.map(node => [node.id, node]));
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  function showNode(id) {
+    const node = byId.get(id);
+    if (!node) return;
+    const linked = edges.filter(edge => edge.source === id || edge.target === id).map(edge => {
+      const otherId = edge.source === id ? edge.target : edge.source;
+      return {edge, node: byId.get(otherId)};
+    }).filter(item => item.node);
+    document.querySelectorAll('.graph-node').forEach(el => el.classList.toggle('selected', el.dataset.nodeId === id));
+    const connected = linked.length ? linked.map(({edge, node: other}) => `
+      <article class="connected-event"><strong>${escapeHtml(other.event || other.label)}</strong>
+      <span>${escapeHtml(other.source)} · line ${escapeHtml(other.line)} · ${escapeHtml(other.timestamp)}</span>
+      <small>${escapeHtml(edge.reason)} · ${escapeHtml(edge.minutes_apart)} minutes apart · ${escapeHtml(edge.strength)}</small></article>`).join('') : '<p class="muted">No inferred cross-source links match this event.</p>';
+    inspector.innerHTML = `
+      <div class="inspector-head"><div><span class="eyebrow">SELECTED EVIDENCE</span><h3>${escapeHtml(node.event || node.label)}</h3></div><span class="observed-tag">Observed event</span></div>
+      <dl class="detail-grid">
+        <div><dt>Source file</dt><dd>${escapeHtml(node.source)}</dd></div>
+        <div><dt>Source line</dt><dd>${escapeHtml(node.line)}</dd></div>
+        <div><dt>Timestamp</dt><dd>${escapeHtml(node.timestamp || 'Unknown')}</dd></div>
+        <div><dt>User</dt><dd>${escapeHtml(node.user || '—')}</dd></div>
+        <div><dt>IP address</dt><dd>${escapeHtml(node.ip || '—')}</dd></div>
+        <div><dt>Resource</dt><dd>${escapeHtml(node.resource || '—')}</dd></div>
+      </dl>
+      <div class="evidence-raw"><strong>Original parsed record</strong><code>${escapeHtml(node.raw || 'Raw record unavailable')}</code></div>
+      <h4>Connected events (${linked.length})</h4>${connected}
+      ${(node.warnings && node.warnings.length) ? `<p class="data-warning">Data warnings: ${node.warnings.map(escapeHtml).join('; ')}</p>` : ''}`;
+  }
+  document.querySelectorAll('.graph-node').forEach(el => {
+    el.addEventListener('click', () => showNode(el.dataset.nodeId));
+    el.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); showNode(el.dataset.nodeId); } });
+  });
+})();
+</script>
+</body></html>
